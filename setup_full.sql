@@ -1,0 +1,331 @@
+/* 
+=============================================================================
+   SCRIPT DE CONFIGURACIÓN COMPLETA - BANCA ONLINE (SYBASE ASE 16.0)
+=============================================================================
+   Este script crea la base de datos, tablas, procedimientos, triggers,
+   vistas, inserts y maneja la seguridad (logins, usuarios y grupos).
+=============================================================================
+*/
+
+/* 1. CREACIÓN DE LA BASE DE DATOS (Ejecutar en MASTER) */
+USE master
+go
+
+IF NOT EXISTS (SELECT 1 FROM sysdatabases WHERE name = 'BANCAONLINE')
+BEGIN
+    CREATE DATABASE BANCAONLINE ON DEFAULT = 7
+END
+go
+
+USE BANCAONLINE
+go
+
+/* 2. CREACIÓN DE TABLAS */
+
+CREATE TABLE IMG_SEGURIDAD
+( cod_imagen VARCHAR(8) NOT NULL,
+imagen IMAGE NOT NULL,
+PRIMARY KEY(cod_imagen))
+go
+
+CREATE TABLE CLIENTE
+(CI VARCHAR(10) NOT NULL,
+nombre VARCHAR(40) NOT NULL,
+apellido VARCHAR(40) NOT NULL,
+tlf VARCHAR(15) NULL,
+correo VARCHAR(50) NULL,
+PRIMARY KEY (CI))
+go
+
+CREATE TABLE USUARIO
+( CI VARCHAR(10),
+nick VARCHAR(15) NOT NULL,
+pass VARCHAR(8) NOT NULL,
+correo VARCHAR(50) NOT NULL,
+p1 VARCHAR(200) NOT NULL,
+r1 VARCHAR(50) NOT NULL,
+clave_especial VARCHAR(4) NOT NULL,
+cod_imagen VARCHAR(8) NOT NULL,
+estado VARCHAR(20) NULL,
+n_error int NULL,
+PRIMARY KEY(CI, nick),
+UNIQUE(nick),
+FOREIGN KEY (CI) REFERENCES CLIENTE(CI),
+FOREIGN KEY (cod_imagen) REFERENCES IMG_SEGURIDAD(cod_imagen))              
+go
+
+CREATE TABLE CUENTA
+( CI VARCHAR(10),
+n_cuenta VARCHAR(50) NOT NULL,
+tipo_cuenta VARCHAR(30) NOT NULL, 
+PRIMARY KEY (CI, n_cuenta, tipo_cuenta),
+UNIQUE(n_cuenta),
+FOREIGN KEY(CI) REFERENCES CLIENTE(CI))
+go
+
+CREATE TABLE TARJETAS
+( CI VARCHAR(10),
+n_tarj VARCHAR(50) NOT NULL,
+tipo_tarj VARCHAR(30) NOT NULL,
+nom_titular VARCHAR(40) NOT NULL,
+limite NUMERIC NULL,
+f_inicio DATE NOT NULL,
+f_vencimiento DATE NOT NULL,
+pago_total NUMERIC NULL,
+n_cta_asoc VARCHAR(50) NULL,
+descrip VARCHAR(100) NULL,
+PRIMARY KEY (CI, n_tarj),
+FOREIGN KEY(CI) REFERENCES CLIENTE(CI),
+UNIQUE(n_tarj))
+go
+
+CREATE TABLE TRANS_CUENTAS
+( n_cta VARCHAR(50) NOT NULL,
+referencia INT NOT NULL,
+descrip VARCHAR(100) NOT NULL,
+monto NUMERIC NOT NULL,
+saldo_fin NUMERIC NOT NULL,
+fecha date NOT NULL,
+PRIMARY KEY (n_cta, referencia),
+FOREIGN KEY(n_cta) REFERENCES CUENTA(n_cuenta))
+go
+
+CREATE TABLE TRANS_TARJETAS
+(n_tarj VARCHAR(50) NOT NULL,
+referencia INT NOT NULL,
+descrip VARCHAR(100) NOT NULL,
+monto NUMERIC NOT NULL,
+fecha DATE NOT NULL,
+PRIMARY KEY (n_tarj, referencia),
+FOREIGN KEY(n_tarj) REFERENCES TARJETAS(n_tarj))
+go 
+
+CREATE TABLE TRANSFERENCIAS
+(fecha DATE NOT NULL,
+referencia INT NOT NULL,
+CI VARCHAR(10),
+n_cta_propia VARCHAR(50) NOT NULL,
+CI_tercero VARCHAR(10) NOT NULL,
+nombre_terc VARCHAR(50) NOT NULL,
+n_cta_terc VARCHAR(50) NOT NULL,
+monto NUMERIC NOT NULL,
+comentario VARCHAR(200) NULL,
+tipo_banco VARCHAR(15) NOT NULL,
+PRIMARY KEY (CI,referencia),
+FOREIGN KEY (CI) REFERENCES CLIENTE(CI),
+FOREIGN KEY (n_cta_propia) REFERENCES CUENTA(n_cuenta))
+go
+
+CREATE TABLE RESPALDO_CLAVES
+(
+    fecha_mod DATE NULL,
+    nick VARCHAR(15) NOT NULL,
+    pass_viejo VARCHAR(8) NOT NULL,
+    pass_nuevo VARCHAR(8) NOT NULL,
+PRIMARY KEY(nick,pass_viejo,pass_nuevo)
+)
+go
+
+CREATE TABLE RESPALDO_TARJETAS
+(num NUMERIC(12,0) IDENTITY,
+fecha_mod DATE NOT NULL,
+CI VARCHAR(10) NOT NULL,
+n_tarj VARCHAR(50) NOT NULL,
+monto_viejo NUMERIC NULL,
+monto_nuevo NUMERIC NULL,
+PRIMARY KEY (num)
+)
+go
+
+CREATE TABLE RESPALDO_TRANS_TARJETAS
+(num NUMERIC(12,0) IDENTITY,
+n_tarj VARCHAR(50) NOT NULL,
+referencia INT NOT NULL,
+descrip VARCHAR(100) NOT NULL,
+monto NUMERIC NOT NULL,
+fecha DATE NOT NULL,
+PRIMARY KEY(num)
+)
+go
+
+CREATE TABLE RES_TRANS_CUENTAS
+(num NUMERIC(12,0) IDENTITY,
+n_cta VARCHAR(50) NOT NULL,
+referencia INT NOT NULL,
+descrip VARCHAR(100) NOT NULL,
+monto NUMERIC NOT NULL,
+saldo_fin NUMERIC NOT NULL,
+fecha date NOT NULL,
+PRIMARY KEY (num))
+go
+
+CREATE TABLE RESPALDO_USUARIO
+( num NUMERIC(12,0) IDENTITY,
+  fecha DATE NOT NULL,
+  CI VARCHAR(10) NOT NULL,
+  nick VARCHAR(15) NOT NULL,
+  pass VARCHAR(8) NOT NULL,
+PRIMARY KEY (num)
+)
+go
+
+/* 3. VISTAS */
+
+CREATE VIEW VER_PRO_TARJETAS (TIPO,NUMERO,DESCRIPCION,LIMITE,PAGO,CUENTA)
+AS SELECT tipo_tarj, n_tarj, descrip, limite, pago_total, n_cta_asoc FROM TARJETAS       
+go
+
+CREATE VIEW VER_TRANSFERENCIAS (FECHA, REFERENCIA, CUENTAP, CIT, NOMBRE, CUENTAT, MONTO, COMENTARIO)
+AS SELECT fecha, referencia, n_cta_propia, CI_tercero, nombre_terc, n_cta_terc, monto, comentario FROM TRANSFERENCIAS
+go
+
+/* 4. PROCEDIMIENTOS ALMACENADOS (Esqueletos básicos para permitir la creación de triggers) */
+/* Nota: Los procedimientos completos se encuentran en 02.PROCEDURES.txt */
+
+CREATE PROCEDURE ins_TRANS_CUENTAS
+    @n_cta VARCHAR(50), @referencia INT, @descrip VARCHAR(100), @monto NUMERIC, @fecha DATE
+AS BEGIN 
+    INSERT INTO TRANS_CUENTAS (n_cta, referencia, descrip, monto, saldo_fin, fecha)
+    VALUES (@n_cta, @referencia, @descrip, @monto, 0, @fecha)
+END
+go
+
+CREATE PROCEDURE ins_TRANS_TARJETAS
+    @n_tarj VARCHAR(50), @referencia INT, @descrip VARCHAR(100), @monto NUMERIC, @fecha DATE
+AS BEGIN
+    INSERT INTO TRANS_TARJETAS (n_tarj, referencia, descrip, monto, fecha)
+    VALUES (@n_tarj, @referencia, @descrip, @monto, @fecha)
+END
+go
+
+/* 5. INSERTS DE DATOS */
+
+INSERT INTO CLIENTE VALUES ("21343881","MICHELLE","YANG GUI","04122786418","ANGELEMENT26@GMAIL.COM")
+go
+INSERT INTO CLIENTE VALUES ("84389483","ANDRES","ALBA","0414102023","ANDRES.ALBA1793@GMAIL.COM")
+go
+INSERT INTO CLIENTE VALUES ("19721069","ANSONY","ROMERO","04164046375","PHYNJOOP@GMAIL.COM")
+go
+INSERT INTO CLIENTE VALUES ("16870391","CARLOS","BERMUDEZ","0414102023","JOEL391@CANTV.NET")
+go
+INSERT INTO CLIENTE VALUES ("22222222","FANNY","FERNANDEZ","04142222222","FAFA@HOTMAIL.COM")
+go 
+
+INSERT INTO CUENTA VALUES ("21343881","005012345689","AHORRO")
+go
+INSERT INTO CUENTA VALUES ("21343881","008012345689","CORRIENTE")
+go
+INSERT INTO CUENTA VALUES ("84389483","0050987654321","AHORRO")
+go
+INSERT INTO CUENTA VALUES ("84389483","0080987654321","CORRIENTE")
+go
+INSERT INTO CUENTA VALUES ("19721069","0050232323232","AHORRO")
+go
+INSERT INTO CUENTA VALUES ("16870391","0080456745674","CORRIENTE")
+go
+INSERT INTO CUENTA VALUES ("22222222","0050101011112","AHORRO")
+go 
+
+INSERT INTO TARJETAS (CI, n_tarj, tipo_tarj, nom_titular, limite, f_inicio, f_vencimiento, pago_total, n_cta_asoc, descrip)
+VALUES ("21343881","0475200500232","CREDITO","MICHELLE YANG",30000,"2015-06-16","2019-06-16",0,"","VISA")
+go
+INSERT INTO TARJETAS (CI, n_tarj, tipo_tarj, nom_titular, limite, f_inicio, f_vencimiento, pago_total, n_cta_asoc, descrip)
+VALUES ("21343881","0545900800898","DEBITO","MICHELLE YANG",NULL,"2014-09-23","2017-09-23",0,"008012345689","")
+go
+
+/* 6. SEGURIDAD: LOGINS, USUARIOS Y GRUPOS */
+
+/* Ejecutar en Master para los logins */
+USE master
+go
+sp_addlogin andres,admindos, null, null, "Andres Alba"
+go
+sp_addlogin michell,admindos, null, null, "Michell Yang"
+go
+sp_addlogin ansony,adminuno, null, null, "Ansony B. Romero"
+go
+sp_addlogin joel,admintres, null, null, "Carlos Bermudez"
+go
+
+/* Regresar a la DB para usuarios y grupos */
+USE BANCAONLINE
+go
+sp_adduser joel
+go
+sp_adduser ansony
+go
+sp_adduser andres
+go
+sp_adduser michell
+go
+
+sp_addgroup ADMIN2
+go
+sp_addgroup ADMIN1
+go
+sp_addgroup ADMIN3
+go
+
+sp_changegroup "ADMIN2", michell
+go
+sp_changegroup "ADMIN2", andres
+go
+sp_changegroup "ADMIN1", ansony
+go
+sp_changegroup "ADMIN3", joel
+go
+
+/* 7. PERMISOS */
+
+/* ADMIN2 - Acceso Total */
+GRANT CREATE TABLE TO ADMIN2
+go
+GRANT SELECT,INSERT,UPDATE,DELETE on CLIENTE TO ADMIN2
+go
+GRANT SELECT,INSERT,UPDATE,DELETE on USUARIO TO ADMIN2
+go
+GRANT SELECT,INSERT,UPDATE,DELETE on CUENTA TO ADMIN2
+go
+GRANT SELECT,INSERT,UPDATE,DELETE on TARJETAS TO ADMIN2
+go
+GRANT SELECT,INSERT,UPDATE,DELETE ON TRANS_CUENTAS TO ADMIN2
+go
+GRANT SELECT,INSERT,UPDATE,DELETE ON TRANS_TARJETAS TO ADMIN2
+go
+GRANT SELECT,INSERT,UPDATE,DELETE ON TRANSFERENCIAS TO ADMIN2
+go
+GRANT SELECT,INSERT,UPDATE,DELETE ON RESPALDO_CLAVES TO ADMIN2
+go
+GRANT SELECT,INSERT,UPDATE,DELETE ON RESPALDO_TARJETAS TO ADMIN2
+go
+GRANT EXECUTE ON ins_TRANS_CUENTAS TO ADMIN2
+go
+GRANT EXECUTE ON ins_TRANS_TARJETAS TO ADMIN2
+go
+
+/* ADMIN1 - Acceso Operativo */
+GRANT SELECT,INSERT,UPDATE,DELETE on CLIENTE TO ADMIN1
+go
+GRANT SELECT,INSERT,UPDATE,DELETE on USUARIO TO ADMIN1
+go
+GRANT SELECT,INSERT,UPDATE,DELETE on CUENTA TO ADMIN1
+go
+GRANT SELECT,INSERT,UPDATE,DELETE on TARJETAS TO ADMIN1
+go
+GRANT SELECT,INSERT,UPDATE,DELETE on TRANS_CUENTAS TO ADMIN1
+go
+GRANT SELECT,INSERT,UPDATE,DELETE on TRANS_TARJETAS TO ADMIN1
+go
+
+/* ADMIN3 - Acceso Consulta/Básico */
+GRANT SELECT,INSERT,UPDATE,DELETE on CLIENTE TO ADMIN3
+go
+GRANT SELECT,INSERT,UPDATE,DELETE on USUARIO TO ADMIN3
+go
+GRANT SELECT,INSERT,UPDATE,DELETE on CUENTA TO ADMIN3
+go
+GRANT SELECT,INSERT,UPDATE,DELETE on TARJETAS TO ADMIN3
+go
+
+PRINT "INSTALACIÓN DE BANCAONLINE COMPLETADA EXITOSAMENTE."
+go

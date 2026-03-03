@@ -1,0 +1,53 @@
+EXECUTE TRANSFERENCIA @cod_imagen="2222",@ced_propio="84389483",@cta_propia="0080987654321",@nombre_terc="ANSONY ROMERO",@ced_tercero="19721069",@cta_tercero="0050232323232",@monto=15000,@coment="DEUDA",@t_banco="PROPIO"
+
+go
+
+EXECUTE TRANSFERENCIA @cod_imagen="3333",@ced_propio="84389483",@cta_propia="0080987654321",@nombre_terc="ANSONY ROMERO",@ced_tercero="19721069",@cta_tercero="0050232323232",@monto=15000,@coment="DEUDA",@t_banco="PROPIO"
+
+go
+
+EXECUTE TRANSFERENCIA @cod_imagen="4444",@ced_propio="84389483",@cta_propia="0080987654321",@nombre_terc="ANSONY ROMERO",@ced_tercero="19721069",@cta_tercero="0050232323232",@monto=15000,@coment="DEUDA",@t_banco="PROPIO"
+
+go
+
+EXECUTE TRANSFERENCIA @cod_imagen="5555",@ced_propio="84389483",@cta_propia="0080987654321",@nombre_terc="ANSONY ROMERO",@ced_tercero="19721069",@cta_tercero="0050232323232",@monto=15000,@coment="DEUDA",@t_banco="PROPIO"
+
+go
+
+EXECUTE reactivarCUENTA @nick="ANDRES",@p1="LUGAR DE NACIMIENTO",@r1="COLOMBIA",@clave_especial="1212",@pass_nuevo="13ALba"
+
+go
+
+EXECUTE TRANSFERENCIA @cod_imagen="1111",@ced_propio="84389483",@cta_propia="",@nombre_terc="ANSONY ROMERO",@ced_tercero="19721069",@cta_tercero="0050232323232",@monto=15000,@coment="DEUDA",@t_banco="PROPIO"
+
+go
+
+EXECUTE validarLOGIN @nick="ANDRES",@pass="13ALba"
+
+go
+
+EXECUTE TRANSFERENCIA @cod_imagen="1111",@ced_propio="84389483",@cta_propia="0080987654321",@nombre_terc="ANSONY ROMERO",@ced_tercero="19721069",@cta_tercero="0050232323232",@monto=15000,@coment="DEUDA",@t_banco="PROPIO"
+
+go
+
+EXECUTE consultaCUENTAS @nick="ANDRES",@pass="13ALba",@n_cta="0080987654321"
+
+go
+
+EXECUTE TRANSFERENCIA @cod_imagen="1111",@ced_propio="84389483",@cta_propia="0050987654321",@nombre_terc="ANSONY ROMERO",@ced_tercero="19721069",@cta_tercero="0050232323232",@monto=15000,@coment="DEUDA",@t_banco="PROPIO"
+
+go
+
+EXECUTE consultaCUENTAS @nick="ANDRES",@pass="13ALba",@n_cta="0050987654321"
+
+go
+
+SELECT FECHA AS FECHA, REFERENCIA, CUENTAP AS 'CUENTA PROPIA', CIT AS 'CEDULA DE TERCERO', NOMBRE, CUENTAT AS 'CUENTA DE TERCERO', MONTO, COMENTARIO FROM VER_TRANSFERENCIAS WHERE CUENTAP="0050987654321" GROUP BY CUENTAP
+
+go 
+
+EXECUTE TRANSFERENCIA @cod_imagen="1111",@ced_propio="84389483",@cta_propia="0050987654321",@nombre_terc="MICHELLE",@ced_tercero="21343881",@cta_tercero="0080123",@monto=2000,@coment="DEUDA",@t_banco="OTROS"
+
+go
+
+SELECT FECHA AS FECHA, REFERENCIA, CUENTAP AS 'CUENTA PROPIA', CIT AS 'CEDULA DE TERCERO', NOMBRE, CUENTAT AS 'CUENTA DE TERCERO', MONTO, COMENTARIO FROM VER_TRANSFERENCIAS WHERE CUENTAP="0050987654321" GROUP BY CUENTAP

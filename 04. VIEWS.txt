@@ -1,0 +1,7 @@
+CREATE VIEW VER_PRO_TARJETAS (TIPO,NUMERO,DESCRIPCION,LIMITE,PAGO,CUENTA)
+AS SELECT tipo_tarj, n_tarj, descrip, limite, pago_total, n_cta_asoc FROM TARJETAS
+
+go
+
+CREATE VIEW VER_TRANSFERENCIAS (FECHA, REFERENCIA, CUENTAP, CIT, NOMBRE, CUENTAT, MONTO, COMENTARIO)
+AS SELECT fecha, referencia, n_cta_propia, CI_tercero, nombre_terc, n_cta_terc, monto, comentario FROM TRANSFERENCIAS

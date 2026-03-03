@@ -1,0 +1,41 @@
+EXECUTE validarREGISTRO @ced="22222222",@tarj_deb="0050101011112",@nick="FANNY",@pass="FaFa321",@correo="FANNY@HOTMAIL.COM",@p1="NOMBRE DE MADRE",@r1="FERNANDA",@clave_especial="1994",@cod_imagen="2222"
+
+go
+
+EXECUTE validarREGISTRO @ced="16870391",@tarj_deb="0445777323454",@nick="CARLOS1",@pass="CLB98772",@correo="JOEL391@CANTV.NET",@p1="PRIMER AMIGO DE LA INFANCIA",@r1="FELIPE",@clave_especial="1961",@cod_imagen="3333"
+
+go
+
+EXECUTE validarREGISTRO @ced="16870391",@tarj_deb="0445777323454",@nick="CARLOS1",@pass="CLb98772",@correo="JOEL391@CANTV.NET",@p1="PRIMER AMIGO DE LA INFANCIA",@r1="FELIPE",@clave_especial="1961",@cod_imagen="3333"
+
+go
+
+EXECUTE validarREGISTRO @ced="19721069",@tarj_deb="0475111999666",@nick="PHYN",@pass="ARsony",@correo="PHYNJOOP@GMAIL.COM",@p1="NOMBRE DE MASCOTA",@r1="TERRY",@clave_especial="9191",@cod_imagen="1111"
+
+go
+
+EXECUTE validarREGISTRO @ced="19721069",@tarj_deb="0475111999666",@nick="PHYN",@pass="ARsony26",@correo="PHYNJOOP@GMAIL.COM",@p1="NOMBRE DE MASCOTA",@r1="TERRY",@clave_especial="9191",@cod_imagen="1111"
+
+go
+
+EXECUTE validarREGISTRO @ced="84389483",@tarj_deb="0545000999777",@nick="ANDRES",@pass="alba12",@correo="ANDRES.ALBA1793@GMAIL.COM",@p1="LUGAR DE NACIMIENTO",@r1="COLOMBIA",@clave_especial="1212",@cod_imagen="1111"
+
+go
+
+EXECUTE validarREGISTRO @ced="84389483",@tarj_deb="0545000999777",@nick="ANDRES",@pass="Alba12",@correo="ANDRES.ALBA1793@GMAIL.COM",@p1="LUGAR DE NACIMIENTO",@r1="COLOMBIA",@clave_especial="1212",@cod_imagen="1111"
+
+go
+
+EXECUTE validarREGISTRO @ced="21343881",@tarj_deb="0545900800898",@nick="ANDRES",@pass="94ANGe",@correo="ANGELEMENT26@GMAIL.COM",@p1="NOMBRE DE HERMANO",@r1="MIGUEL",@clave_especial="4991",@cod_imagen="2222"
+
+go
+
+EXECUTE validarREGISTRO @ced="2134388",@tarj_deb="0545900800898",@nick="MICH",@pass="94ANGe",@correo="ANGELEMENT26@GMAIL.COM",@p1="NOMBRE DE HERMANO",@r1="MIGUEL",@clave_especial="4991",@cod_imagen="2222"
+
+go 
+
+EXECUTE validarREGISTRO @ced="21343881",@tarj_deb="0545900800898",@nick="MICH",@pass="94ANGe",@correo="ANGELEMENT26@GMAIL.COM",@p1="NOMBRE DE HERMANO",@r1="MIGUEL",@clave_especial="4991",@cod_imagen="2222"
+
+go
+
+SELECT * FROM USUARIO

@@ -1,0 +1,29 @@
+EXECUTE validarLOGIN @nick="ANDRES",@pass="Alba12"
+
+go
+
+EXECUTE consultaTARJETA @nick="ANDRES",@pass="Alba12",@n_tarj="0475000999888"
+
+go 
+
+EXECUTE validarPAGOTARJETA @ced="85389483",@cuenta="0080987654321",@pago=17259,@n_tarjeta="0475000999888",@referencia=101
+
+go
+
+EXECUTE consultaCUENTAS @nick="ANDRES",@pass="Alba12",@n_cta="0080987654321"
+
+go
+
+EXECUTE validarPAGOTARJETA @ced="85389483",@cuenta="0050987654321",@pago=17260,@n_tarjeta="0475000999888",@referencia=101
+
+go
+
+EXECUTE validarPAGOTARJETA @ced="85389483",@cuenta="0050987654321",@pago=17259,@n_tarjeta="0475000999888",@referencia=101
+
+go
+
+EXECUTE consultaCUENTAS @nick="ANDRES",@pass="Alba12",@n_cta="0050987654321"
+
+go
+
+EXECUTE consultaTARJETA @nick="ANDRES",@pass="Alba12",@n_tarj="0475000999888"

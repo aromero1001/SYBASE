@@ -1,0 +1,65 @@
+EXECUTE validarLOGIN @nick="MICH", @pass="94ANG"
+
+go
+
+EXECUTE validarLOGIN @nick="MICH", @pass="94ANGE"
+
+go
+
+EXECUTE validarLOGIN @nick="MICH", @pass="94ANGEE"
+
+go
+
+EXECUTE validarLOGIN @nick="MICH", @pass="943ANG"
+
+go
+
+EXECUTE reactivarCUENTA @nick="MICH",@p1="NOMBRE DE HERMANO",@r1="MIGUEL",@clave_especial="4991",@pass_nuevo="94ANG"
+
+go
+
+EXECUTE reactivarCUENTA @nick="MICH",@p1="NOMBRE DE HERMANO",@r1="MIGUEL",@clave_especial="4991",@pass_nuevo="94ANGe"
+
+go
+
+EXECUTE reactivarCUENTA @nick="MICH",@p1="NOMBRE DE HERMANO",@r1="MIGUEL",@clave_especial="4991",@pass_nuevo="Myg94"
+
+go
+
+EXECUTE validarLOGIN @nick="MICH", @pass="Myg94"
+
+go
+
+EXECUTE consultaCUENTAS @nick="MICH",@pass="Myg94",@n_cta="005012345689"
+
+go 
+
+EXECUTE consultaCUENTAS @nick="MICH",@pass="Myg94",@n_cta="008012345689"
+
+go
+
+EXECUTE consultaTARJETA @nick="MICH",@pass="Myg94",@n_tarj="0475200500232"
+
+go
+
+EXECUTE consultaTARJETA @nick="MICH",@pass="Myg94",@n_tarj="0545900800898"
+
+go
+
+SELECT TIPO AS 'TIPO DE TARJETA', NUMERO AS 'NUMERO DE TARJETA', DESCRIPCION, LIMITE, PAGO AS 'PAGO TOTAL' FROM VER_PRO_TARJETAS WHERE NUMERO="0475200500232"
+
+go
+
+SELECT * FROM USUARIO WHERE nick="MICH"
+
+go
+
+EXECUTE validarLOGOUT @nick="MICH",@pass="Myg94"
+
+go
+
+SELECT * FROM USUARIO WHERE nick="MICH"
+
+go
+
+SELECT * FROM RESPALDO_CLAVES WHERE nick="MICH"
